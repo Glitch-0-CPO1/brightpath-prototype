@@ -1,0 +1,35 @@
+// Flow 2 walkthrough: teacher submits, registrar releases, parent sees report card
+import { chromium } from 'playwright'
+import { mkdirSync } from 'node:fs'
+mkdirSync('screenshots', { recursive: true })
+const w = Number(process.argv[2] ?? 1440)
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width: w, height: w > 600 ? 900 : 844 } })
+page.on('pageerror', (e) => console.error('[pageerror]', e.message))
+const shot = async (n, full = false) => { await page.waitForTimeout(400); await page.screenshot({ path: `screenshots/f2-${n}-${w}.png`, fullPage: full }); console.log('saved', n) }
+await page.goto('http://localhost:5173/'); await page.evaluate(() => localStorage.clear())
+await page.goto('http://localhost:5173/teacher/grades', { waitUntil: 'networkidle' })
+await page.getByRole('button', { name: 'Submit grades' }).click()
+await shot('1-blocked')
+await page.getByRole('button', { name: 'Back to the sheet' }).click()
+await page.getByLabel('Santos, Maria, QA out of 50').fill('46')
+await page.getByLabel('Navarro, Elijah, PT2 out of 50').fill('41')
+await page.waitForTimeout(800)
+await page.getByRole('button', { name: 'Submit grades' }).click()
+await shot('2-confirm')
+await page.getByRole('button', { name: 'Submit and lock' }).click()
+await page.waitForTimeout(1300)
+await shot('3-submitted')
+await page.goto('http://localhost:5173/registrar/report-cards', { waitUntil: 'networkidle' })
+await shot('4-registrar', true)
+const rel = page.getByRole('button', { name: /Release to parents/ }).first()
+if (await rel.count()) {
+  await rel.click(); await shot('5-release-modal')
+  await page.getByRole('button', { name: /Generate and release/ }).click()
+  await page.waitForTimeout(1500); await shot('6-progress')
+  await page.waitForTimeout(4500); await shot('7-done')
+  const close = page.getByRole('button', { name: 'Done' }); if (await close.count()) await close.click()
+}
+await page.goto('http://localhost:5173/parent/grades', { waitUntil: 'networkidle' })
+await shot('8-parent', true)
+await browser.close()

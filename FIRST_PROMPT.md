@@ -1,0 +1,3 @@
+# First prompt to paste into Claude Code
+
+Read CLAUDE.md and the files in docs/ first. Then plan the build in order: scaffold the Vite + React + TypeScript + Tailwind project, set up the design tokens and the reusable components, then build the 11 screens and the 3 clickable flows described in CLAUDE.md. Show me your plan before writing code. After that, build one screen at a time, run the dev server and check each screen visually (desktop 1440 and mobile 390) before moving to the next. Keep the look consistent with the navy, amber and teal design system, and keep all mock data consistent across screens. When finished, make sure `npm run build` passes and write a README with demo steps for the three flows.

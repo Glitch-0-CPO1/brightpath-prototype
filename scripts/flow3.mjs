@@ -1,0 +1,26 @@
+// Flow 3 walkthrough: parent pays with GCash, cashier sees the payment
+import { chromium } from 'playwright'
+import { mkdirSync } from 'node:fs'
+mkdirSync('screenshots', { recursive: true })
+const w = Number(process.argv[2] ?? 1440)
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width: w, height: w > 600 ? 900 : 844 } })
+page.on('pageerror', (e) => console.error('[pageerror]', e.message))
+const shot = async (n, full = true) => { await page.waitForTimeout(350); await page.screenshot({ path: `screenshots/f3-${n}-${w}.png`, fullPage: full }); console.log('saved', n) }
+await page.goto('http://localhost:5173/'); await page.evaluate(() => localStorage.clear())
+await page.goto('http://localhost:5173/parent/billing', { waitUntil: 'networkidle' })
+await shot('1-billing')
+await page.getByRole('button', { name: 'Pay now' }).first().click()
+await shot('2-amount')
+await page.getByRole('button', { name: 'Continue' }).click()
+await shot('3-method')
+await page.getByRole('button', { name: 'Continue' }).click()
+await shot('4-review')
+await page.getByRole('button', { name: /^Pay / }).click()
+await shot('5-authorize')
+await page.getByRole('button', { name: 'Approve payment' }).click()
+await page.waitForTimeout(2000)
+await shot('6-receipt')
+await page.goto('http://localhost:5173/cashier', { waitUntil: 'networkidle' })
+await shot('7-cashier', false)
+await browser.close()

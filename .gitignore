@@ -1,0 +1,8 @@
+node_modules
+dist
+screenshots
+*.local
+*.tsbuildinfo
+
+# Group documents stay local (not published)
+docs/
